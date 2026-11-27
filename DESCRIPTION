@@ -1,18 +1,29 @@
 Package: TrajecEstm
-Title: Trajectory Estimation
-Version: 0.0.0.9001
+Title: Semiparametric Estimation of Marker Trajectories Before Failure
+Version: 0.0.0.9002
 Authors@R: 
     person("Ziyi", "Wang", , "ziyi.w@columbia.edu", role = c("aut", "cre"))
-Description: Tools for trajectory estimation and survival-related estimation using kernel-based methods and gradient-based optimization.
-License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
-    license
+Description: Estimates the mean trajectory of a longitudinal marker as a
+    function of measurement time and the time of a later failure event, in
+    cohorts with left truncation, right censoring and competing risks. For
+    subjects who fail from a given cause, the mean is a parametric shape
+    function of measurement and failure time, multiplied by an unspecified
+    function of failure time and by a log-linear covariate effect. For
+    long-term event-free survivors, the mean is an unspecified function of
+    measurement time multiplied by a log-linear covariate effect. Regression
+    and shape parameters are estimated by maximizing kernel-weighted
+    objective functions with the L-BFGS algorithm, and the baseline means
+    are estimated by kernel smoothing. A simulation data generator is
+    included.
+License: GPL (>= 3)
+URL: https://github.com/iriswangziyi/TrajecEstm
+BugReports: https://github.com/iriswangziyi/TrajecEstm/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Imports:
     Rcpp,
-    RcppArmadillo,
-    RcppEnsmallen
+    stats
 LinkingTo:
     Rcpp,
     RcppArmadillo,
