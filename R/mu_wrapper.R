@@ -40,7 +40,10 @@
 #' set.seed(1)
 #' df <- simData2(N = 300, scenario = 2, tau = 18)
 #' X <- rbind(df$X1, df$X2)
+#' # Bandwidths of the paper's simulation study: h for the parameters, h2 for
+#' # the mean
 #' h <- 4.142 * round(0.298 * 300)^(-1 / 3)
+#' h2 <- 4.142 * round(0.298 * 300)^(-1 / 5)
 #' fit <- estimate_ensmallen_grad(j = 2, df_l = df, X_l = X, h1 = h,
 #'                                tau0 = ceiling(h), tau1 = floor(18 - h),
 #'                                tau_norm = 18, sce = 1.1,
@@ -48,7 +51,7 @@
 #'
 #' # Estimated mean marker at s = 2, 4, 6 for failure at t = 8
 #' vapply(c(2, 4, 6), function(s) {
-#'   mu_hat_fast(j = 2, t = 8, s = s, h = h, par = as.numeric(fit), X = X,
+#'   mu_hat_fast(j = 2, t = 8, s = s, h = h2, par = as.numeric(fit), X = X,
 #'               Y = df$Y, deltaPi = df$delPi, S = df$S, Z = df$Z,
 #'               scenario = 1.1, tau_norm = 18, center = 0.5)
 #' }, numeric(1))

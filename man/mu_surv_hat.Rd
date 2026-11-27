@@ -49,10 +49,13 @@ code and returns the same values; it is faster when called many times.
 set.seed(1)
 df <- simData2(N = 300, scenario = 1, tau = 18)
 X <- rbind(df$X1, df$X2)
-h <- 4.986 * round(0.164 * 300 * 6.17)^(-1 / 3)
+# Bandwidths of the paper's simulation study: h for beta, h2 for the mean
+n_eff <- round(0.164 * 300 * 6.17)
+h <- 4.986 * n_eff^(-1 / 3)
+h2 <- 4.986 * n_eff^(-1 / 5)
 beta_hat <- estimate_survivor_grad(df_s = df, X_s = X, h1 = h,
                                    tau = 18, tau0 = ceiling(h),
                                    tau1 = floor(18 - h), init = c(0, 0))
-mu_surv_hat(c(4, 8, 12), h = h, beta = as.numeric(beta_hat), X = X,
+mu_surv_hat(c(4, 8, 12), h = h2, beta = as.numeric(beta_hat), X = X,
             Y = df$Y, S = df$S, Z = df$Z, tau = 18)
 }
