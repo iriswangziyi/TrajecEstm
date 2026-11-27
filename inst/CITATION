@@ -5,7 +5,7 @@ bibentry(
   author = c(person("Ziyi", "Wang"), person("Xue", "Yang"), person("Yize", "Zhao"),
              person("Mei-Cheng", "Wang"), person("Yifei", "Sun")),
   year = "2026",
-  note = "Manuscript"
+  note = "Unpublished manuscript"
 )
 
 bibentry(

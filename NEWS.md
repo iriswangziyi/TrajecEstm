@@ -15,11 +15,13 @@
   fixed-seed regression values.
 * `src/Makevars` links LAPACK and BLAS; the obsolete C++14 requirement is
   dropped.
+* A README with the models, the data format and a worked example.
 
 # TrajecEstm 0.0.0.9001
 
-* `estimate_survivor_grad()`: the analytic gradient normalizes each kernel
-  weight by the denominator of its own row.
-* `estimate_ensmallen_grad()`, `mu_hat()` and `mu_hat_fast()` exclude visits
-  before the reference age (`S < 0`).
+* `estimate_survivor_grad()`: fixed the analytic gradient, which divided each
+  kernel weight by the denominator of another row, so the optimizer could stop
+  before the maximum. Estimates from earlier versions can differ.
+* `estimate_ensmallen_grad()`, `mu_hat()` and `mu_hat_fast()` now exclude
+  visits before the reference age (`S < 0`).
 * First tests: the estimators' gradients and the Jacobian of `compute_r_dr()`.
