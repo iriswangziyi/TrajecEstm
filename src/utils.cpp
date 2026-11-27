@@ -136,7 +136,7 @@ arma::mat matK_dispatch(const arma::vec& Z, double h1,
 
  Let s* = s/tau and t* = t/tau.  For centered cases pass center = 0.5.
 
- Scenarios (2-theta redesign, 2026-03):
+ Shape codes:
  2.1 (Sigmoid, 1 param, no centering):
      r = 1 / (1 + exp( -theta1 · (s* − 0.5 · t*) ))
 
@@ -146,8 +146,8 @@ arma::mat matK_dispatch(const arma::vec& Z, double h1,
  1.1 (s + s×t, 2 params, centered):
      log r = theta1 · (s* - c) + theta2 · (s* - c) · (t* - c)
 
- 1.2 ((t-s) + (t-s)^2, 2 params, no centering):
-     log r = theta1 · (t* - s*)^2 + theta2 · (t* - s*)
+ 1.2 ((t-s) + (t-s)^2, 2 params, centered):
+     log r = theta1 · (t* - s* - c)^2 + theta2 · (t* - s* - c)
  */
 // [[Rcpp::export]]
 double compute_r_scalar(double s,
@@ -294,7 +294,8 @@ Rcpp::List compute_r_dr(arma::vec s,
 }
 
 // --------------------
-// Gradient function
+// Gradient of the cause-specific objective for the earlier one-parameter
+// sigmoid shape function. Not used by the estimators; kept for reference.
 // --------------------
 // [[Rcpp::export]]
 arma::vec gradi(arma::vec btj,
@@ -319,9 +320,6 @@ arma::vec gradi(arma::vec btj,
     arma::vec xbj = X.t() * beta;       // Xbeta
     arma::vec exp_xbj = arma::exp(xbj);
     arma::vec r = 1 / (1 + arma::exp(theta * (A - Z / 2)));
-    //TODO
-    // We used arma::vec before and worked, need to check on this some time
-    //actually should be arma::mat in general cases
     arma::vec dr = - r % (1 - r) % (A - Z / 2); // d r / d theta
 
     for (int i = 0; i < n; ++i) {
@@ -344,8 +342,6 @@ arma::vec gradi(arma::vec btj,
             double dlogr_i = dr(i) / r(i);
             //double weighted_dlogr = arma::sum(ki.t() % exp_xbj % dr) / denom;
 
-            //TODO
-            //Might have a problem for general dr,
             double weighted_dlogr = arma::sum(ki % exp_xbj % dr) / denom;
             double grad_i_theta = dlogr_i - weighted_dlogr;
 

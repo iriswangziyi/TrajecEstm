@@ -11,9 +11,9 @@
 // Objective function: joint PPL value + gradient
 //--------------------------------------------------
 struct PPLObjective_NP {
-    const arma::uword  j;          // event‑type index (unused internally for now)
+    const arma::uword  j;          // event-type index (unused internally for now)
     const arma::mat&   X;          // p × n design matrix (columns = subjects)
-    const arma::vec&   Y_S;        // counting‑process increment
+    const arma::vec&   Y_S;        // counting-process increment
     const arma::vec&   S;          // visit time s
     const arma::vec&   Z;          // age since baseline t
     const arma::mat&   Kmat;       // symmetric kernel weight matrix
@@ -70,7 +70,7 @@ struct PPLObjective_NP {
 };
 
 //--------------------------------------------------
-// R‑level wrapper for est_NP
+// R-level wrapper for est_NP
 //--------------------------------------------------
 // [[Rcpp::export]]
 arma::vec estimate_beta_NP(arma::uword          j,
