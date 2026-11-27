@@ -34,8 +34,9 @@ estimate_NP <- function(j, df_l, X_l, h1 = NULL, h2 = NULL,
         d  = d,
         tau0  = tau0,
         tau1  = tau1,
-        init  = init,         # in-place update
-        tol   = 1e-8,         # ≈ MinGradientNorm()
-        max_iter = 1000       # raise if needed
+        init  = init,
+        tol   = tol,
+        max_iter = max_iter
     )
+    par_cpp
 }

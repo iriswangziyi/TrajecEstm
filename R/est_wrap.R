@@ -41,8 +41,9 @@ estimate_ensmallen_grad <- function(j, df_l, X_l, h1 = NULL,
         tau_norm = tau_norm,
         sce = sce,
         init  = init,
-        tol   = 1e-8,
-        max_iter = 1000,
+        tol   = tol,
+        max_iter = max_iter,
         center = center
     )
+    par_cpp
 }
