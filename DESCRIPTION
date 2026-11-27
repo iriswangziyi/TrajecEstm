@@ -16,6 +16,8 @@ Description: Estimates the mean trajectory of a longitudinal marker as a
     are estimated by kernel smoothing. A simulation data generator is
     included.
 License: GPL (>= 3)
+Depends:
+    R (>= 3.5.0)
 URL: https://github.com/iriswangziyi/TrajecEstm
 BugReports: https://github.com/iriswangziyi/TrajecEstm/issues
 Encoding: UTF-8
@@ -28,7 +30,6 @@ LinkingTo:
     Rcpp,
     RcppArmadillo,
     RcppEnsmallen
-SystemRequirements: C++14
 NeedsCompilation: yes
 Suggests: 
     testthat (>= 3.0.0)
