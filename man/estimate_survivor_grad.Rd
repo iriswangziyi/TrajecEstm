@@ -2,8 +2,7 @@
 % Please edit documentation in R/surv_est_wrap.R
 \name{estimate_survivor_grad}
 \alias{estimate_survivor_grad}
-\title{estimate_survivor_grad
-L-BFGS for survivor model}
+\title{Fit the long-term event-free survivor model}
 \usage{
 estimate_survivor_grad(
   df_s,
@@ -18,7 +17,69 @@ estimate_survivor_grad(
   init
 )
 }
+\arguments{
+\item{df_s}{Long-format data frame with one row per visit and columns \code{Y}
+(marker value), \code{S} (measurement time) and \code{Z} (observed failure or
+censoring time, repeated on every row of a subject). \code{\link[=simData2]{simData2()}} returns
+data in this form.}
+
+\item{X_s}{Covariate matrix with one column per row of \code{df_s} (p x
+\code{nrow(df_s)}).}
+
+\item{h1}{Bandwidth of the kernel on the measurement time. If \code{NULL},
+\eqn{2 n^{-1/3}}, where \eqn{n} is the number of survivor rows, with a
+warning.}
+
+\item{use_sparse}{If \code{TRUE}, the kernel matrix is built element by element,
+which gives the same matrix; kept for comparison.}
+
+\item{tau}{Survivor threshold \eqn{\tau} (required): subjects with
+\code{Z >= tau} are long-term event-free survivors.}
+
+\item{tau0, tau1}{Measurement-time window \eqn{[\tau_0, \tau_1]}: only rows
+with \verb{tau0 <= S <= tau1} carry weight in the objective. If either is
+\code{NULL}, it is set to 0 or \code{Inf}, with a warning.}
+
+\item{tol}{L-BFGS stops when the norm of the gradient falls below \code{tol}.}
+
+\item{max_iter}{Maximum number of L-BFGS iterations.}
+
+\item{init}{Starting value of \eqn{\beta}, of length p.}
+}
+\value{
+A one-column numeric matrix with p rows: the estimate of
+\eqn{\beta}. Pass it, as a vector, to \code{\link[=mu_surv_hat]{mu_surv_hat()}} as \code{beta}.
+}
 \description{
-estimate_survivor_grad
-L-BFGS for survivor model
+Estimates the regression parameters \eqn{\beta} of the model for subjects
+who remain event-free beyond \eqn{\tau},
+\deqn{E\{Y(s) \mid T \ge \tau, X(s)\} = \mu_0(s) \exp\{\beta^\top X(s)\},}
+where \eqn{\mu_0} is an unspecified function of the measurement time
+\eqn{s}.
+}
+\details{
+The estimate maximizes the kernel-weighted objective function of the
+paper's survivor estimator:
+\deqn{\sum_i w_i \Big[\beta^\top X_i
+  - \log \sum_k K_h(S_i - S_k) \exp\{\beta^\top X_k\}\Big],}
+with \eqn{w_i = I(\tau_0 \le S_i \le \tau_1) Y_i}. Both sums run over the
+rows (visits) of subjects with \code{Z >= tau}. \eqn{K_h} is the second-order
+Epanechnikov kernel with bandwidth \code{h1}, applied to the measurement time.
+The objective is maximized with the L-BFGS algorithm of the ensmallen
+library, using its analytic gradient.
+}
+\examples{
+set.seed(1)
+df <- simData2(N = 300, scenario = 1, tau = 18)
+X <- rbind(df$X1, df$X2)
+# Bandwidth rule of the paper's simulation study
+h <- 4.986 * round(0.164 * 300 * 6.17)^(-1 / 3)
+beta_hat <- estimate_survivor_grad(df_s = df, X_s = X, h1 = h,
+                                   tau = 18, tau0 = ceiling(h),
+                                   tau1 = floor(18 - h), init = c(0, 0))
+as.numeric(beta_hat)
+}
+\seealso{
+\code{\link[=mu_surv_hat]{mu_surv_hat()}} for the baseline mean \eqn{\mu_0(s)};
+\code{\link[=estimate_ensmallen_grad]{estimate_ensmallen_grad()}} for the cause-specific model.
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/est_wrap.R
 \name{estimate_ensmallen_grad}
 \alias{estimate_ensmallen_grad}
-\title{estimate_ensmallen_grad}
+\title{Fit the cause-specific mean model}
 \usage{
 estimate_ensmallen_grad(
   j,
@@ -20,9 +20,105 @@ estimate_ensmallen_grad(
   center = 0
 )
 }
+\arguments{
+\item{j}{Cause of failure, 1 or 2 (the value of \code{delPi} for that cause).}
+
+\item{df_l}{Long-format data frame with one row per visit and columns \code{Y}
+(marker value), \code{S} (measurement time, measured from the reference age),
+\code{Z} (observed failure or censoring time, repeated on every row of a
+subject) and \code{delPi} (0 if censored, otherwise the cause of failure).
+\code{\link[=simData2]{simData2()}} returns data in this form.}
+
+\item{X_l}{Covariate matrix with one column per row of \code{df_l} (p x
+\code{nrow(df_l)}).}
+
+\item{h1}{Bandwidth of the kernel on the failure time. If \code{NULL},
+\eqn{2 n_j^{-1/3}}, where \eqn{n_j} is the number of rows used.}
+
+\item{use_sparse}{If \code{TRUE}, the kernel matrix is built element by element,
+which gives the same matrix; kept for comparison.}
+
+\item{tau0, tau1}{Failure-time window \eqn{[\tau_0, \tau_1]}: only rows with
+\verb{tau0 <= Z <= tau1} carry weight in the objective. All rows used enter
+the kernel sums.}
+
+\item{tau_norm}{Rescaling constant \eqn{\tau} of the shape function:
+\eqn{s^* = s/\tau} and \eqn{t^* = t/\tau}.}
+
+\item{sce}{Shape code of \eqn{r_j}; see the section "Shape codes".}
+
+\item{tol}{L-BFGS stops when the norm of the gradient falls below \code{tol}.}
+
+\item{max_iter}{Maximum number of L-BFGS iterations.}
+
+\item{init}{Starting value \code{c(beta, theta)}, of length p + q, where q is
+the number of shape parameters (1 for code 2.1, 2 otherwise).}
+
+\item{center}{Centering constant \eqn{c} of the shape function (codes 2.2,
+1.1 and 1.2; ignored by code 2.1).}
+}
 \value{
-estimation stuff
+A one-column numeric matrix with p + q rows: the estimates of
+\eqn{\beta_j} followed by those of \eqn{\theta_j}. Pass it, as a vector,
+to \code{\link[=mu_hat]{mu_hat()}} or \code{\link[=mu_hat_fast]{mu_hat_fast()}} as \code{par}.
 }
 \description{
-estimate_ensmallen_grad
+Estimates the regression parameters \eqn{\beta_j} and the shape parameters
+\eqn{\theta_j} of the cause-specific model for the subjects who fail from cause
+\eqn{j},
+\deqn{E\{Y(s) \mid T = t, \Pi = j, X(s)\} =
+  r_j(s, t; \theta_j) g_j(t) \exp\{\beta_j^\top X(s)\},}
+where \eqn{s} is the measurement time, \eqn{t} the failure time,
+\eqn{r_j} a parametric shape function chosen by \code{sce}, and \eqn{g_j} an
+unspecified function of the failure time.
+}
+\details{
+The estimate maximizes the kernel-weighted objective function of the
+paper's cause-specific estimator:
+\deqn{\sum_i w_i \Big[\beta^\top X_i + \log r_j(S_i, Z_i; \theta)
+  - \log \sum_k K_h(Z_i - Z_k) \exp\{\beta^\top X_k\} r_j(S_k, Z_k; \theta)\Big],}
+with \eqn{w_i = I(\tau_0 \le Z_i \le \tau_1) Y_i}. Both sums run over the
+rows (visits) of subjects with an observed failure from cause \eqn{j}
+(\code{delPi == j}) whose measurement time is not before the reference age
+(\code{S >= 0}). \eqn{K_h} is the second-order Epanechnikov kernel with
+bandwidth \code{h1}, applied to the failure time. The objective is maximized
+with the L-BFGS algorithm of the ensmallen library, using its analytic
+gradient.
+}
+\section{Shape codes}{
+
+The shape function is chosen by a numeric code (\code{sce}, or \code{scenario} in
+\code{\link[=mu_hat]{mu_hat()}}). With \eqn{s^* = s/\tau} and \eqn{t^* = t/\tau}, where
+\eqn{\tau} is the rescaling constant (\code{tau_norm}, or \code{tau} here), and
+\eqn{c} the centering constant (\code{center}):\tabular{llll}{
+   Code \tab \eqn{r(s, t; \theta)} \tab q \tab Used in the paper for \cr
+   2.1 \tab \eqn{\{1 + \exp[-\theta_1(s^* - t^*/2)]\}^{-1}} \tab 1 \tab Scenario II, cause 1 \cr
+   2.2 \tab \eqn{\exp\{\theta_1(s^* - c)^2 + \theta_2(s^* - c)\}} \tab 2 \tab Scenario I, cause 1 \cr
+   1.1 \tab \eqn{\exp\{\theta_1(s^* - c) + \theta_2(s^* - c)(t^* - c)\}} \tab 2 \tab Scenario II, cause 2; the data analysis \cr
+   1.2 \tab \eqn{\exp\{\theta_1(t^* - s^* - c)^2 + \theta_2(t^* - s^* - c)\}} \tab 2 \tab Scenario I, cause 2 \cr
+}
+
+
+Here q is the number of shape parameters. The paper uses \eqn{c = 0.5} for
+codes 2.2, 1.1 and 1.2; code 2.1 has no centering constant. Other codes are
+rejected with an error.
+}
+
+\examples{
+set.seed(1)
+df <- simData2(N = 300, scenario = 2, tau = 18)
+X <- rbind(df$X1, df$X2)
+# Bandwidth rule of the paper's simulation study
+h <- 4.142 * round(0.298 * 300)^(-1 / 3)
+
+# Scenario II, cause 2: shape code 1.1 centered at 0.5
+fit <- estimate_ensmallen_grad(j = 2, df_l = df, X_l = X, h1 = h,
+                               tau0 = ceiling(h), tau1 = floor(18 - h),
+                               tau_norm = 18, sce = 1.1,
+                               init = rep(0, 4), center = 0.5)
+as.numeric(fit)  # beta_21, beta_22, theta_21, theta_22
+}
+\seealso{
+\code{\link[=mu_hat]{mu_hat()}} for the baseline mean \eqn{\mu_j(s, t)};
+\code{\link[=estimate_survivor_grad]{estimate_survivor_grad()}} for long-term event-free survivors.
 }

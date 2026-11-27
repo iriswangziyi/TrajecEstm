@@ -1,9 +1,7 @@
-
-#' estimate_NP
-#' @return estimation of beta
-#
-#'
-#' @export
+# Fit of the nonparametric model, in which the baseline mean is left fully
+# unspecified. This model is not part of the paper, and the function is not
+# exported; it is kept for reference and can be called as
+# TrajecEstm:::estimate_NP(). Returns the estimate of beta_j.
 
 estimate_NP <- function(j, df_l, X_l, h1 = NULL, h2 = NULL,
                         d = 0, tau0 = 0, tau1 = Inf,

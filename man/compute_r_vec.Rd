@@ -2,41 +2,60 @@
 % Please edit documentation in R/compute_r.R
 \name{compute_r_vec}
 \alias{compute_r_vec}
-\title{Compute r(s, t; theta) under a scenario}
+\title{Evaluate the shape function r(s, t; theta)}
 \usage{
 compute_r_vec(s, t, theta, sce, tau, center = 0)
 }
 \arguments{
-\item{s}{Numeric vector of s values.}
+\item{s}{Measurement times.}
 
-\item{t}{Numeric vector of t values (e.g., observed time Z).}
+\item{t}{Failure times, of the same length as \code{s}.}
 
-\item{theta}{Numeric vector of theta parameters.}
+\item{theta}{Shape parameters, of length q (see "Shape codes").}
 
-\item{sce}{Numeric scenario code (e.g., 1.1).}
+\item{sce}{Shape code (see "Shape codes").}
 
-\item{tau}{Numeric scaling constant used to normalize s and t inside
-\eqn{\eta_\theta(s,t)} (this is \code{tau_norm}, not the survival cutpoint).}
+\item{tau}{Rescaling constant \eqn{\tau} (\code{tau_norm} in the estimators; not
+the survivor threshold).}
 
-\item{center}{Numeric centering constant for centered scenarios (2.2, 1.1).
-Default 0 (no centering). Use 0.5 for centered designs.}
+\item{center}{Centering constant \eqn{c}. Default 0 (no centering).}
 }
 \value{
-A numeric vector \code{r} of the same length as \code{s}.
+A numeric vector of \eqn{r(s_i, t_i; \theta)}, of the same length as
+\code{s}.
 }
 \description{
-Low-level utility used for simulation and debugging. This wraps the
-corresponding C++ implementation.
+Evaluates the parametric shape function \eqn{r(s, t; \theta)} of the
+cause-specific model (see \code{\link[=estimate_ensmallen_grad]{estimate_ensmallen_grad()}}) at pairs of
+measurement and failure times.
 }
-\details{
-The function computes
-\deqn{r(s,t) = \exp\{\eta_\theta(s,t)\}}
-where \eqn{\eta_\theta(s,t)} depends on \code{sce} (scenario code).
+\section{Shape codes}{
+
+The shape function is chosen by a numeric code (\code{sce}, or \code{scenario} in
+\code{\link[=mu_hat]{mu_hat()}}). With \eqn{s^* = s/\tau} and \eqn{t^* = t/\tau}, where
+\eqn{\tau} is the rescaling constant (\code{tau_norm}, or \code{tau} here), and
+\eqn{c} the centering constant (\code{center}):\tabular{llll}{
+   Code \tab \eqn{r(s, t; \theta)} \tab q \tab Used in the paper for \cr
+   2.1 \tab \eqn{\{1 + \exp[-\theta_1(s^* - t^*/2)]\}^{-1}} \tab 1 \tab Scenario II, cause 1 \cr
+   2.2 \tab \eqn{\exp\{\theta_1(s^* - c)^2 + \theta_2(s^* - c)\}} \tab 2 \tab Scenario I, cause 1 \cr
+   1.1 \tab \eqn{\exp\{\theta_1(s^* - c) + \theta_2(s^* - c)(t^* - c)\}} \tab 2 \tab Scenario II, cause 2; the data analysis \cr
+   1.2 \tab \eqn{\exp\{\theta_1(t^* - s^* - c)^2 + \theta_2(t^* - s^* - c)\}} \tab 2 \tab Scenario I, cause 2 \cr
 }
+
+
+Here q is the number of shape parameters. The paper uses \eqn{c = 0.5} for
+codes 2.2, 1.1 and 1.2; code 2.1 has no centering constant. Other codes are
+rejected with an error.
+}
+
 \examples{
 s <- seq(0, 10, length.out = 5)
 t <- seq(2, 6, length.out = 5)
-theta <- c(-1, -1)
-compute_r_vec(s, t, theta, sce = 2.2, tau = 18, center = 0.5)
+compute_r_vec(s, t, theta = c(-1, -1), sce = 2.2, tau = 18, center = 0.5)
+compute_r_vec(s, t, theta = 2, sce = 2.1, tau = 18)
 
+}
+\seealso{
+\code{\link[=compute_r_dr]{compute_r_dr()}} for the derivatives with respect to
+\eqn{\theta}.
 }

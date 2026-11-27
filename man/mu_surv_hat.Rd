@@ -2,40 +2,57 @@
 % Please edit documentation in R/mu_surv_wrapper.R
 \name{mu_surv_hat}
 \alias{mu_surv_hat}
-\title{\code{mu_surv_hat}: survivor baseline mean estimator \hat{\mu}_0(s; \beta)}
+\alias{mu_surv_hat_fast}
+\title{Estimate the survivor baseline mean}
 \usage{
 mu_surv_hat(s, h, beta, X, Y, S, Z, tau)
+
+mu_surv_hat_fast(s, h, beta, X, Y, S, Z, tau)
 }
 \arguments{
-\item{s}{evaluation landmark(s) (numeric scalar or vector)}
+\item{s}{Measurement time(s) at which to evaluate the estimator.}
 
-\item{h}{bandwidth}
+\item{h}{Bandwidth of the kernel on the measurement time.}
 
-\item{beta}{numeric vector of regression coefficients (length p)}
+\item{beta}{Regression coefficients, of length p; usually the estimate from
+\code{\link[=estimate_survivor_grad]{estimate_survivor_grad()}}.}
 
-\item{X}{design matrix (p x n), columns aligned with Y/S/Z}
+\item{X}{Covariate matrix with one column per row (p x n).}
 
-\item{Y}{length-n marker values (one per row/visit)}
+\item{Y}{Marker values, one per row.}
 
-\item{S}{length-n visit times (one per row/visit)}
+\item{S}{Measurement times, one per row.}
 
-\item{Z}{length-n event/censoring times replicated per row}
+\item{Z}{Observed failure or censoring times, one per row.}
 
-\item{tau}{survivor threshold \eqn{\tau}}
+\item{tau}{Survivor threshold \eqn{\tau}.}
 }
 \value{
-numeric vector of \eqn{\hat{\mu}_0(s;\beta)} with the same length as \code{s}
+A numeric vector of the same length as \code{s}, with \code{NA} where no
+survivor row lies within \code{h} of \code{s}.
 }
 \description{
-Kernel-smoothed estimator for the survivor/healthy group mean function \eqn{\mu_0(s)}.
-This implements the discrete-sum ("blue") version on long-format data:
-\deqn{
-\hat{\mu}_0(s;\beta)=
-\frac{\sum_{r=1}^n K_h(s-S_r)\, I(Z_r\ge\tau)\, Y_r}
-{\sum_{r=1}^n K_h(s-S_r)\, I(Z_r\ge\tau)\, \exp\{\beta^\top X_r\}}
-}
+Computes the kernel estimator of the baseline mean \eqn{\mu_0(s)} of the
+long-term event-free survivor model (see \code{\link[=estimate_survivor_grad]{estimate_survivor_grad()}}):
+\deqn{\hat\mu_0(s; \beta) =
+  \frac{\sum_r K_h(s - S_r) I(Z_r \ge \tau) Y_r}
+  {\sum_r K_h(s - S_r) I(Z_r \ge \tau) \exp\{\beta^\top X_r\}},}
+where the sums run over the rows (visits) \eqn{r} of the long-format data,
+and \eqn{K_h} is the Epanechnikov kernel with bandwidth \code{h} (its
+normalizing constant cancels).
 }
 \details{
-Each row \eqn{r} corresponds to one observed visit time \eqn{S_r = A_i + V_{il}}
-in long-format data, with marker value \eqn{Y_r} and covariates \eqn{X_r}.
+\code{mu_surv_hat_fast()} selects the survivor rows in R before calling the C++
+code and returns the same values; it is faster when called many times.
+}
+\examples{
+set.seed(1)
+df <- simData2(N = 300, scenario = 1, tau = 18)
+X <- rbind(df$X1, df$X2)
+h <- 4.986 * round(0.164 * 300 * 6.17)^(-1 / 3)
+beta_hat <- estimate_survivor_grad(df_s = df, X_s = X, h1 = h,
+                                   tau = 18, tau0 = ceiling(h),
+                                   tau1 = floor(18 - h), init = c(0, 0))
+mu_surv_hat(c(4, 8, 12), h = h, beta = as.numeric(beta_hat), X = X,
+            Y = df$Y, S = df$S, Z = df$Z, tau = 18)
 }
