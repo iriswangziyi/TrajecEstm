@@ -1,2 +1,10 @@
 ^TrajecEstm\.Rproj$
 ^\.Rproj\.user$
+^\.github$
+^\.gitattributes$
+^LICENSE\.md$
+^README\.Rmd$
+^mu_grid_.*\.rds$
+^inst/scripts$
+^inst/dataGen_devnotes\.R$
+^.*\.o\.tmp$
