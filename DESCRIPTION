@@ -1,8 +1,11 @@
 Package: TrajecEstm
 Title: Semiparametric Estimation of Marker Trajectories Before Failure
 Version: 0.0.0.9002
-Authors@R: 
-    person("Ziyi", "Wang", , "ziyi.w@columbia.edu", role = c("aut", "cre"))
+Authors@R: c(
+    person("Ziyi", "Wang", , "ziyi.w@columbia.edu", role = c("aut", "cre")),
+    person("Yifei", "Sun", role = "aut"),
+    person("Xue", "Yang", role = "ctb", comment = "first version of the code")
+  )
 Description: Estimates the mean trajectory of a longitudinal marker as a
     function of measurement time and the time of a later failure event, in
     cohorts with left truncation, right censoring and competing risks. For

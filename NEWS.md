@@ -1,6 +1,8 @@
 # TrajecEstm 0.0.0.9002
 
 * The package is licensed under GPL (>= 3).
+* Package authors: Ziyi Wang (maintainer) and Yifei Sun; Xue Yang wrote the
+  first version of the code and is listed as a contributor.
 * `estimate_ensmallen_grad()` passes its `tol` and `max_iter` arguments to the
   optimizer. Earlier versions always used the default values (1e-8 and 1000),
   so results computed with the defaults are unchanged. The function now

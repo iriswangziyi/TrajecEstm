@@ -12,7 +12,7 @@ bibentry(
   bibtype = "Manual",
   header = "To cite the software, please use:",
   title = "{TrajecEstm}: Semiparametric Estimation of Marker Trajectories Before Failure",
-  author = person("Ziyi", "Wang"),
+  author = c(person("Ziyi", "Wang"), person("Yifei", "Sun")),
   year = "2026",
   note = paste("R package version", meta$Version),
   url = "https://github.com/iriswangziyi/TrajecEstm"
