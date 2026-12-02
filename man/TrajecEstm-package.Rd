@@ -33,6 +33,12 @@ Useful links:
 Authors:
 \itemize{
   \item Ziyi Wang \email{ziyi.w@columbia.edu}
+  \item Yifei Sun
+}
+
+Other contributors:
+\itemize{
+  \item Xue Yang (first version of the code) [contributor]
 }
 
 }
