@@ -1,4 +1,4 @@
-# TrajecEstm 0.0.0.9002
+# TrajecEstm 0.1.0
 
 * Renamed arguments, so that each name has one meaning: the shape code is
   `sce` in `mu_hat()` and `mu_hat_fast()` (was `scenario`), and the rescaling
