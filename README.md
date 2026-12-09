@@ -134,12 +134,12 @@ mu_est <- function(s, t) {
   vapply(s, function(si) {
     mu_hat_fast(j = 2, t = t, s = si, h = h2, par = est, X = X, Y = df$Y,
                 deltaPi = df$delPi, S = df$S, Z = df$Z,
-                scenario = 1.1, tau_norm = tau, center = 0.5)
+                sce = 1.1, tau_norm = tau, center = 0.5)
   }, numeric(1))
 }
 mu_true <- function(s, t) {
   compute_r_vec(s, rep(t, length(s)), theta = c(0.5, 0.5), sce = 1.1,
-                tau = tau, center = 0.5) * 4 * exp(-0.05 * t)
+                tau_norm = tau, center = 0.5) * 4 * exp(-0.05 * t)
 }
 
 t_fail <- c(8, 12, 16)

@@ -41,10 +41,10 @@ for (cc in regression_cases) {
       center = cc$center
     ))
     mu_a <- mu_hat_fast(cc$j, t = 10, s = 5, h = h, par = est, X = X, Y = df$Y,
-                        deltaPi = df$delPi, S = df$S, Z = df$Z, scenario = cc$code,
+                        deltaPi = df$delPi, S = df$S, Z = df$Z, sce = cc$code,
                         tau_norm = TEST_TAU, center = cc$center)
     mu_b <- mu_hat(cc$j, t = 12, s = 8, h = h, par = est, X = X, Y = df$Y,
-                   deltaPi = df$delPi, S = df$S, Z = df$Z, scenario = cc$code,
+                   deltaPi = df$delPi, S = df$S, Z = df$Z, sce = cc$code,
                    tau_norm = TEST_TAU, center = cc$center)
     expect_equal(c(est, mu_a, mu_b), regression_expected[[cc$key]], tolerance = 1e-6)
   })

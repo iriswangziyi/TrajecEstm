@@ -87,9 +87,9 @@ gradient.
 }
 \section{Shape codes}{
 
-The shape function is chosen by a numeric code (\code{sce}, or \code{scenario} in
-\code{\link[=mu_hat]{mu_hat()}}). With \eqn{s^* = s/\tau} and \eqn{t^* = t/\tau}, where
-\eqn{\tau} is the rescaling constant (\code{tau_norm}, or \code{tau} here), and
+The shape function is chosen by a numeric code (\code{sce}). With
+\eqn{s^* = s/\tau} and \eqn{t^* = t/\tau}, where \eqn{\tau} is the
+rescaling constant (\code{tau_norm}), and
 \eqn{c} the centering constant (\code{center}):\tabular{llll}{
    Code \tab \eqn{r(s, t; \theta)} \tab q \tab Used in the paper for \cr
    2.1 \tab \eqn{\{1 + \exp[-\theta_1(s^* - t^*/2)]\}^{-1}} \tab 1 \tab Scenario II, cause 1 \cr

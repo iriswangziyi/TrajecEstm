@@ -28,8 +28,8 @@
 #' @param deltaPi 0 if censored, otherwise the cause of failure, one per row.
 #' @param S Measurement times, one per row.
 #' @param Z Observed failure or censoring times, one per row.
-#' @param scenario Shape code of \eqn{r_j}, as `sce` in
-#'   [estimate_ensmallen_grad()].
+#' @param sce Shape code of \eqn{r_j}, as in [estimate_ensmallen_grad()]; see
+#'   the section "Shape codes".
 #' @param tau_norm Rescaling constant \eqn{\tau} of the shape function.
 #' @param center Centering constant \eqn{c} of the shape function.
 #'
@@ -53,21 +53,21 @@
 #' vapply(c(2, 4, 6), function(s) {
 #'   mu_hat_fast(j = 2, t = 8, s = s, h = h2, par = as.numeric(fit), X = X,
 #'               Y = df$Y, deltaPi = df$delPi, S = df$S, Z = df$Z,
-#'               scenario = 1.1, tau_norm = 18, center = 0.5)
+#'               sce = 1.1, tau_norm = 18, center = 0.5)
 #' }, numeric(1))
 #' @export
-mu_hat <- function(j, t, s, h, par, X, Y, deltaPi, S, Z, scenario, tau_norm,
+mu_hat <- function(j, t, s, h, par, X, Y, deltaPi, S, Z, sce, tau_norm,
                    center = 0) {
     keep <- which(S >= 0)
     mu_r(j = j, t = t, s = s, h = h, btj = par,
          X = X[, keep, drop = FALSE], Y = Y[keep], delPi = deltaPi[keep],
          S = S[keep], Z = Z[keep],
-         sce = scenario, tau_norm = tau_norm, center = center)
+         sce = sce, tau_norm = tau_norm, center = center)
 }
 
 #' @rdname mu_hat
 #' @export
-mu_hat_fast <- function(j, t, s, h, par, X, Y, deltaPi, S, Z, scenario, tau_norm,
+mu_hat_fast <- function(j, t, s, h, par, X, Y, deltaPi, S, Z, sce, tau_norm,
                         center = 0) {
     keep <- which(deltaPi == j & S >= 0)
     mu_r_core(
@@ -77,7 +77,7 @@ mu_hat_fast <- function(j, t, s, h, par, X, Y, deltaPi, S, Z, scenario, tau_norm
         Y = Y[keep],
         S = S[keep],
         Z = Z[keep],
-        sce = scenario,
+        sce = sce,
         tau_norm = tau_norm,
         center = center
     )

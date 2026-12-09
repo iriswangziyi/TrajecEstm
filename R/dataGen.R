@@ -158,22 +158,22 @@ simData2 <- function(T0param = c(lambda = exp(-5)/2,
 
     if (scenario == 1) {
         # Scenario 1 (both DOWN)
-        rs1  <- compute_r_vec(S, T_l, c(-1, -1), sce = 2.2, tau = tau, center = 0.5)
+        rs1  <- compute_r_vec(S, T_l, c(-1, -1), sce = 2.2, tau_norm = tau, center = 0.5)
         gs1  <- 0.5 + 0.1 * T_l
         mus1 <- rs1 * gs1
 
-        rs2  <- compute_r_vec(S, T_l, c(0.5, 1.0), sce = 1.2, tau = tau, center = 0.5)
+        rs2  <- compute_r_vec(S, T_l, c(0.5, 1.0), sce = 1.2, tau_norm = tau, center = 0.5)
         gs2  <- 0.5
         mus2 <- rs2 * gs2
 
         mus0 <- 5 * exp(-log(10) / 30 * S)
     } else {
         # Scenario 2 (both UP)
-        rs1  <- compute_r_vec(S, T_l, 2, sce = 2.1, tau = tau, center = 0)
+        rs1  <- compute_r_vec(S, T_l, 2, sce = 2.1, tau_norm = tau, center = 0)
         gs1  <- g_sig
         mus1 <- rs1 * gs1
 
-        rs2  <- compute_r_vec(S, T_l, c(0.5, 0.5), sce = 1.1, tau = tau, center = 0.5)
+        rs2  <- compute_r_vec(S, T_l, c(0.5, 0.5), sce = 1.1, tau_norm = tau, center = 0.5)
         gs2  <- 4 * exp(-0.05 * T_l)
         mus2 <- rs2 * gs2
 

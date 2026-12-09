@@ -4,7 +4,7 @@
 \alias{compute_r_vec}
 \title{Evaluate the shape function r(s, t; theta)}
 \usage{
-compute_r_vec(s, t, theta, sce, tau, center = 0)
+compute_r_vec(s, t, theta, sce, tau_norm, center = 0)
 }
 \arguments{
 \item{s}{Measurement times.}
@@ -15,8 +15,8 @@ compute_r_vec(s, t, theta, sce, tau, center = 0)
 
 \item{sce}{Shape code (see "Shape codes").}
 
-\item{tau}{Rescaling constant \eqn{\tau} (\code{tau_norm} in the estimators; not
-the survivor threshold).}
+\item{tau_norm}{Rescaling constant \eqn{\tau} of the shape function, as
+in the estimators (not the survivor threshold).}
 
 \item{center}{Centering constant \eqn{c}. Default 0 (no centering).}
 }
@@ -31,9 +31,9 @@ measurement and failure times.
 }
 \section{Shape codes}{
 
-The shape function is chosen by a numeric code (\code{sce}, or \code{scenario} in
-\code{\link[=mu_hat]{mu_hat()}}). With \eqn{s^* = s/\tau} and \eqn{t^* = t/\tau}, where
-\eqn{\tau} is the rescaling constant (\code{tau_norm}, or \code{tau} here), and
+The shape function is chosen by a numeric code (\code{sce}). With
+\eqn{s^* = s/\tau} and \eqn{t^* = t/\tau}, where \eqn{\tau} is the
+rescaling constant (\code{tau_norm}), and
 \eqn{c} the centering constant (\code{center}):\tabular{llll}{
    Code \tab \eqn{r(s, t; \theta)} \tab q \tab Used in the paper for \cr
    2.1 \tab \eqn{\{1 + \exp[-\theta_1(s^* - t^*/2)]\}^{-1}} \tab 1 \tab Scenario II, cause 1 \cr
@@ -51,8 +51,8 @@ rejected with an error.
 \examples{
 s <- seq(0, 10, length.out = 5)
 t <- seq(2, 6, length.out = 5)
-compute_r_vec(s, t, theta = c(-1, -1), sce = 2.2, tau = 18, center = 0.5)
-compute_r_vec(s, t, theta = 2, sce = 2.1, tau = 18)
+compute_r_vec(s, t, theta = c(-1, -1), sce = 2.2, tau_norm = 18, center = 0.5)
+compute_r_vec(s, t, theta = 2, sce = 2.1, tau_norm = 18)
 
 }
 \seealso{

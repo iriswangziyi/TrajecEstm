@@ -5,23 +5,9 @@
 \alias{mu_hat_fast}
 \title{Estimate the cause-specific baseline mean}
 \usage{
-mu_hat(j, t, s, h, par, X, Y, deltaPi, S, Z, scenario, tau_norm, center = 0)
+mu_hat(j, t, s, h, par, X, Y, deltaPi, S, Z, sce, tau_norm, center = 0)
 
-mu_hat_fast(
-  j,
-  t,
-  s,
-  h,
-  par,
-  X,
-  Y,
-  deltaPi,
-  S,
-  Z,
-  scenario,
-  tau_norm,
-  center = 0
-)
+mu_hat_fast(j, t, s, h, par, X, Y, deltaPi, S, Z, sce, tau_norm, center = 0)
 }
 \arguments{
 \item{j}{Cause of failure, 1 or 2.}
@@ -44,8 +30,8 @@ mu_hat_fast(
 
 \item{Z}{Observed failure or censoring times, one per row.}
 
-\item{scenario}{Shape code of \eqn{r_j}, as \code{sce} in
-\code{\link[=estimate_ensmallen_grad]{estimate_ensmallen_grad()}}.}
+\item{sce}{Shape code of \eqn{r_j}, as in \code{\link[=estimate_ensmallen_grad]{estimate_ensmallen_grad()}}; see
+the section "Shape codes".}
 
 \item{tau_norm}{Rescaling constant \eqn{\tau} of the shape function.}
 
@@ -74,9 +60,9 @@ code and returns the same value; it is faster when called many times.
 }
 \section{Shape codes}{
 
-The shape function is chosen by a numeric code (\code{sce}, or \code{scenario} in
-\code{\link[=mu_hat]{mu_hat()}}). With \eqn{s^* = s/\tau} and \eqn{t^* = t/\tau}, where
-\eqn{\tau} is the rescaling constant (\code{tau_norm}, or \code{tau} here), and
+The shape function is chosen by a numeric code (\code{sce}). With
+\eqn{s^* = s/\tau} and \eqn{t^* = t/\tau}, where \eqn{\tau} is the
+rescaling constant (\code{tau_norm}), and
 \eqn{c} the centering constant (\code{center}):\tabular{llll}{
    Code \tab \eqn{r(s, t; \theta)} \tab q \tab Used in the paper for \cr
    2.1 \tab \eqn{\{1 + \exp[-\theta_1(s^* - t^*/2)]\}^{-1}} \tab 1 \tab Scenario II, cause 1 \cr
@@ -108,6 +94,6 @@ fit <- estimate_ensmallen_grad(j = 2, df_l = df, X_l = X, h1 = h,
 vapply(c(2, 4, 6), function(s) {
   mu_hat_fast(j = 2, t = 8, s = s, h = h2, par = as.numeric(fit), X = X,
               Y = df$Y, deltaPi = df$delPi, S = df$S, Z = df$Z,
-              scenario = 1.1, tau_norm = 18, center = 0.5)
+              sce = 1.1, tau_norm = 18, center = 0.5)
 }, numeric(1))
 }
