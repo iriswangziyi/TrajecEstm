@@ -4,39 +4,59 @@
 \alias{compute_r_dr}
 \title{Compute r(s, t; theta) and its derivatives with respect to theta}
 \usage{
-compute_r_dr(s, t, theta, sce, tau, center = 0)
+compute_r_dr(s, t, theta, sce, tau_norm, center = 0)
 }
 \arguments{
-\item{s}{Numeric vector of s values.}
+\item{s}{Measurement times.}
 
-\item{t}{Numeric vector of t values (e.g., observed time Z).}
+\item{t}{Failure times, of the same length as \code{s}.}
 
-\item{theta}{Numeric vector of theta parameters.}
+\item{theta}{Shape parameters, of length q (see "Shape codes").}
 
-\item{sce}{Numeric scenario code (e.g., 1.1).}
+\item{sce}{Shape code (see "Shape codes").}
 
-\item{tau}{Numeric scaling constant used to normalize s and t inside
-\eqn{\eta_\theta(s,t)} (this is \code{tau_norm}, not the survival cutpoint).}
+\item{tau_norm}{Rescaling constant \eqn{\tau} of the shape function, as
+in the estimators (not the survivor threshold).}
 
-\item{center}{Numeric centering constant (default 0). Use 0.5 for centered scenarios.}
+\item{center}{Centering constant \eqn{c}. Default 0 (no centering).}
 }
 \value{
-A list with:
+A list with
 \itemize{
-\item \code{r}: numeric vector of length \code{n}
-\item \code{dr}: numeric matrix of dimension \verb{n x length(theta)}
+\item \code{r}: numeric vector of length n = \code{length(s)};
+\item \code{dr}: n x q matrix with \code{dr[i, k]} the derivative of \code{r[i]} with
+respect to \code{theta[k]}.
 }
 }
 \description{
-Low-level utility used for gradient-based optimization and debugging.
-Wraps the corresponding C++ implementation and returns both \code{r} and
-the Jacobian matrix \code{dr}, where \verb{dr[i,k] = d r_i / d theta_k}.
+Returns the shape function \eqn{r(s, t; \theta)} and its Jacobian with
+respect to \eqn{\theta}, as used by the analytic gradient of the
+cause-specific objective.
 }
+\section{Shape codes}{
+
+The shape function is chosen by a numeric code (\code{sce}). With
+\eqn{s^* = s/\tau} and \eqn{t^* = t/\tau}, where \eqn{\tau} is the
+rescaling constant (\code{tau_norm}), and
+\eqn{c} the centering constant (\code{center}):\tabular{llll}{
+   Code \tab \eqn{r(s, t; \theta)} \tab q \tab Used in the paper for \cr
+   2.1 \tab \eqn{\{1 + \exp[-\theta_1(s^* - t^*/2)]\}^{-1}} \tab 1 \tab Scenario II, cause 1 \cr
+   2.2 \tab \eqn{\exp\{\theta_1(s^* - c)^2 + \theta_2(s^* - c)\}} \tab 2 \tab Scenario I, cause 1 \cr
+   1.1 \tab \eqn{\exp\{\theta_1(s^* - c) + \theta_2(s^* - c)(t^* - c)\}} \tab 2 \tab Scenario II, cause 2; the data analysis \cr
+   1.2 \tab \eqn{\exp\{\theta_1(t^* - s^* - c)^2 + \theta_2(t^* - s^* - c)\}} \tab 2 \tab Scenario I, cause 2 \cr
+}
+
+
+Here q is the number of shape parameters. The paper uses \eqn{c = 0.5} for
+codes 2.2, 1.1 and 1.2; code 2.1 has no centering constant. Other codes are
+rejected with an error.
+}
+
 \examples{
 s <- seq(0, 10, length.out = 5)
 t <- seq(2, 6, length.out = 5)
-theta <- c(1, -0.5)
-out <- compute_r_dr(s, t, theta, sce = 1.1, tau = 18, center = 0.5)
+out <- compute_r_dr(s, t, theta = c(1, -0.5), sce = 1.1, tau_norm = 18,
+                    center = 0.5)
 str(out)
 
 }

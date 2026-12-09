@@ -1,1 +1,9 @@
 .Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.DS_Store
+*.o.tmp
+*.Rcheck/
+TrajecEstm_*.tar.gz
+docs/

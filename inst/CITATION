@@ -1,0 +1,19 @@
+bibentry(
+  bibtype = "Unpublished",
+  header = "To cite the methods, please use:",
+  title = "Semiparametric Estimation of Age- and Event-Time-Indexed Marker Trajectories under Competing Risks",
+  author = c(person("Ziyi", "Wang"), person("Xue", "Yang"), person("Yize", "Zhao"),
+             person("Mei-Cheng", "Wang"), person("Yifei", "Sun")),
+  year = "2026",
+  note = "Unpublished manuscript"
+)
+
+bibentry(
+  bibtype = "Manual",
+  header = "To cite the software, please use:",
+  title = "{TrajecEstm}: Semiparametric Estimation of Marker Trajectories Before Failure",
+  author = c(person("Ziyi", "Wang"), person("Yifei", "Sun")),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://github.com/iriswangziyi/TrajecEstm"
+)

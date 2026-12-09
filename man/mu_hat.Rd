@@ -2,27 +2,98 @@
 % Please edit documentation in R/mu_wrapper.R
 \name{mu_hat}
 \alias{mu_hat}
-\title{\code{mu_hat}: baseline mean estimator \hat{\mu}(t,s) for any scenario}
+\alias{mu_hat_fast}
+\title{Estimate the cause-specific baseline mean}
 \usage{
-mu_hat(j, t, s, h, par, X, Y, deltaPi, S, Z, scenario, tau_norm, center = 0)
+mu_hat(j, t, s, h, par, X, Y, deltaPi, S, Z, sce, tau_norm, center = 0)
+
+mu_hat_fast(j, t, s, h, par, X, Y, deltaPi, S, Z, sce, tau_norm, center = 0)
 }
 \arguments{
-\item{j}{integer {1,2}}
+\item{j}{Cause of failure, 1 or 2.}
 
-\item{t, s}{evaluation time t and landmark s (scalars; vectorize via mapply)}
+\item{t, s}{Failure time \eqn{t} and measurement time \eqn{s} (scalars). Use
+\code{\link[=vapply]{vapply()}} or \code{\link[=mapply]{mapply()}} for several points.}
 
-\item{h}{bandwidth}
+\item{h}{Bandwidth of the kernel on the failure time.}
 
-\item{par}{numeric vector: c(beta_j, theta_j)}
+\item{par}{Estimates \code{c(beta_j, theta_j)}, as returned by
+\code{\link[=estimate_ensmallen_grad]{estimate_ensmallen_grad()}}.}
 
-\item{X, Y}{design matrix (p x n) and response (n)}
+\item{X}{Covariate matrix with one column per row (p x n).}
 
-\item{deltaPi}{length-n integer vector with values in {1,2}}
+\item{Y}{Marker values, one per row.}
 
-\item{S, Z}{length-n visit time and event/censoring time vectors}
+\item{deltaPi}{0 if censored, otherwise the cause of failure, one per row.}
 
-\item{scenario}{numeric, like 1.1, 1.2, 2.1, 2.2}
+\item{S}{Measurement times, one per row.}
+
+\item{Z}{Observed failure or censoring times, one per row.}
+
+\item{sce}{Shape code of \eqn{r_j}, as in \code{\link[=estimate_ensmallen_grad]{estimate_ensmallen_grad()}}; see
+the section "Shape codes".}
+
+\item{tau_norm}{Rescaling constant \eqn{\tau} of the shape function.}
+
+\item{center}{Centering constant \eqn{c} of the shape function.}
+}
+\value{
+A number: \eqn{\hat\mu_j(s, t)}, or \code{NA} if no row of cause \code{j}
+lies within \code{h} of \code{t}.
 }
 \description{
-\code{mu_hat}: baseline mean estimator \hat{\mu}(t,s) for any scenario
+Computes the kernel estimator of the baseline mean
+\eqn{\mu_j(s, t) = r_j(s, t; \theta_j) g_j(t)} of the cause-specific model
+(see \code{\link[=estimate_ensmallen_grad]{estimate_ensmallen_grad()}}) at one measurement time \eqn{s} and one
+failure time \eqn{t}:
+\deqn{\hat\mu_j(s, t) = r_j(s, t; \hat\theta_j) \hat g_j(t), \quad
+  \hat g_j(t) = \frac{\sum_i K_h(t - Z_i) Y_i}
+  {\sum_i K_h(t - Z_i) \exp\{\hat\beta_j^\top X_i\} r_j(S_i, Z_i; \hat\theta_j)},}
+where both sums run over the rows with \code{deltaPi == j} and \code{S >= 0}, and
+\eqn{K_h} is the Epanechnikov kernel with bandwidth \code{h} (its normalizing
+constant cancels). For \eqn{t < h} the estimator is evaluated at
+\eqn{t = h}.
+}
+\details{
+\code{mu_hat_fast()} selects the rows of cause \code{j} in R before calling the C++
+code and returns the same value; it is faster when called many times.
+}
+\section{Shape codes}{
+
+The shape function is chosen by a numeric code (\code{sce}). With
+\eqn{s^* = s/\tau} and \eqn{t^* = t/\tau}, where \eqn{\tau} is the
+rescaling constant (\code{tau_norm}), and
+\eqn{c} the centering constant (\code{center}):\tabular{llll}{
+   Code \tab \eqn{r(s, t; \theta)} \tab q \tab Used in the paper for \cr
+   2.1 \tab \eqn{\{1 + \exp[-\theta_1(s^* - t^*/2)]\}^{-1}} \tab 1 \tab Scenario II, cause 1 \cr
+   2.2 \tab \eqn{\exp\{\theta_1(s^* - c)^2 + \theta_2(s^* - c)\}} \tab 2 \tab Scenario I, cause 1 \cr
+   1.1 \tab \eqn{\exp\{\theta_1(s^* - c) + \theta_2(s^* - c)(t^* - c)\}} \tab 2 \tab Scenario II, cause 2; the data analysis \cr
+   1.2 \tab \eqn{\exp\{\theta_1(t^* - s^* - c)^2 + \theta_2(t^* - s^* - c)\}} \tab 2 \tab Scenario I, cause 2 \cr
+}
+
+
+Here q is the number of shape parameters. The paper uses \eqn{c = 0.5} for
+codes 2.2, 1.1 and 1.2; code 2.1 has no centering constant. Other codes are
+rejected with an error.
+}
+
+\examples{
+set.seed(1)
+df <- simData2(N = 300, scenario = 2, tau = 18)
+X <- rbind(df$X1, df$X2)
+# Bandwidths of the paper's simulation study: h for the parameters, h2 for
+# the mean
+h <- 4.142 * round(0.298 * 300)^(-1 / 3)
+h2 <- 4.142 * round(0.298 * 300)^(-1 / 5)
+fit <- estimate_ensmallen_grad(j = 2, df_l = df, X_l = X, h1 = h,
+                               tau0 = ceiling(h), tau1 = floor(18 - h),
+                               tau_norm = 18, sce = 1.1,
+                               init = rep(0, 4), center = 0.5)
+
+# Estimated mean marker at s = 2, 4, 6 for failure at t = 8
+vapply(c(2, 4, 6), function(s) {
+  mu_hat_fast(j = 2, t = 8, s = s, h = h2, par = as.numeric(fit), X = X,
+              Y = df$Y, deltaPi = df$delPi, S = df$S, Z = df$Z,
+              sce = 1.1, tau_norm = 18, center = 0.5)
+}, numeric(1))
 }

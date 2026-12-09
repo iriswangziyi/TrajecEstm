@@ -63,9 +63,9 @@ double PPL_sigmoid(arma::vec btj,
 // Objective functoion: joint PPL value + gradient
 //--------------------------------------------------
 struct PPLObjective_V1 {
-    const arma::uword  j;          // event‑type index (unused internally for now)
+    const arma::uword  j;          // event-type index (unused internally for now)
     const arma::mat&   X;          // p × n design matrix (columns = subjects)
-    const arma::vec&   Y_S;        // counting‑process increment
+    const arma::vec&   Y_S;        // counting-process increment
     const arma::vec&   S;          // visit time s
     const arma::vec&   Z;          // age since baseline t
     const arma::mat&   Kmat;       // symmetric kernel weight matrix
@@ -100,15 +100,11 @@ struct PPLObjective_V1 {
 
         //std::exp(btj(p, 0));  // last row (log θ)
 
-        // Pre‑compute shared quantities
+        // Pre-compute shared quantities
         arma::vec xbj     = X.t() * beta;                        // XiT B
         arma::vec exp_xbj = arma::exp(xbj);
 
-        //TODO 06/20
-        //arma::vec r       = 1.0 / (1.0 + arma::exp(theta * (S - Z * 0.5)));
-        //arma::vec dr      = -r % (1.0 - r) % (S - Z * 0.5);      // dr/dtheta
-
-        //change to this
+        // Shape function r and its Jacobian dr/dtheta for the chosen shape code
         Rcpp::List r_dr = compute_r_dr(S, Z, theta, sce, tau_norm, center);
         arma::vec r = r_dr["r"];
         arma::mat dr = r_dr["dr"]; //nxq
@@ -134,7 +130,7 @@ struct PPLObjective_V1 {
             arma::vec weight = kexp % r;            // length n
             double denom = arma::sum(weight);
 
-            //arma::vec weighted_X     = X * weight;  // p‑vector
+            //arma::vec weighted_X     = X * weight;  // p-vector
             //arma::vec grad_i_beta    = X.col(i) - X * weight / denom;
 
             //double weighted_dlogr = arma::sum(kexp % dr) / denom;
@@ -157,7 +153,7 @@ struct PPLObjective_V1 {
 };
 
 //--------------------------------------------------
-// R‑level wrapper
+// R-level wrapper
 //--------------------------------------------------
 // [[Rcpp::export]]
 arma::vec estimate_beta_theta_lbfgs_V1(arma::uword          j,
@@ -186,15 +182,14 @@ arma::vec estimate_beta_theta_lbfgs_V1(arma::uword          j,
 }
 
 
-//ANOTHER WAY!!!
-//Yifei cool code updated ver
 //--------------------------------------------------
-// Objective function: joint PPL value + gradient
+// Vectorized objective and gradient, contributed by Yifei Sun.
+// This version is the one used by estimate_ensmallen_grad().
 //--------------------------------------------------
 struct PPLObjective_V2 {
-    const arma::uword  j;          // event‑type index (unused internally for now)
+    const arma::uword  j;          // event-type index (unused internally for now)
     const arma::mat&   X;          // p × n design matrix (columns = subjects)
-    const arma::vec&   Y_S;        // counting‑process increment
+    const arma::vec&   Y_S;        // counting-process increment
     const arma::vec&   S;          // visit time s
     const arma::vec&   Z;          // age since baseline t
     const arma::mat&   Kmat;       // symmetric kernel weight matrix
@@ -215,7 +210,6 @@ struct PPLObjective_V2 {
     // Evaluate −logPPL and its gradient in one pass
     // --------------------------------------------------
 
-    //NEW: USE THIS written by Fei
     double EvaluateWithGradient(const arma::mat& btj,
                                 arma::mat& grad) {
         //const arma::uword n = S.n_elem;
@@ -265,7 +259,7 @@ struct PPLObjective_V2 {
 
 
 //--------------------------------------------------
-// yifei R‑level wrapper
+// R-level wrapper called by estimate_ensmallen_grad()
 //--------------------------------------------------
 // [[Rcpp::export]]
 arma::vec estimate_beta_theta_lbfgs_V2(arma::uword          j,

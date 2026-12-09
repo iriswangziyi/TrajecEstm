@@ -1,2 +1,7 @@
 ^TrajecEstm\.Rproj$
 ^\.Rproj\.user$
+^\.github$
+^\.gitattributes$
+^LICENSE\.md$
+^README\.Rmd$
+^.*\.o\.tmp$

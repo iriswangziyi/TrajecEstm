@@ -4,12 +4,42 @@
 \name{TrajecEstm-package}
 \alias{TrajecEstm}
 \alias{TrajecEstm-package}
-\title{TrajecEstm: Trajectory Estimation}
+\title{TrajecEstm: Semiparametric Estimation of Marker Trajectories Before Failure}
 \description{
-Tools for trajectory estimation and survival-related estimation using kernel-based methods and gradient-based optimization.
+Estimates the mean trajectory of a longitudinal marker as a function of measurement time and the time of a later failure event, in cohorts with left truncation, right censoring and competing risks. For subjects who fail from a given cause, the mean is a parametric shape function of measurement and failure time, multiplied by an unspecified function of failure time and by a log-linear covariate effect. For long-term event-free survivors, the mean is an unspecified function of measurement time multiplied by a log-linear covariate effect. Regression and shape parameters are estimated by maximizing kernel-weighted objective functions with the L-BFGS algorithm, and the baseline means are estimated by kernel smoothing. A simulation data generator is included.
+}
+\section{Main functions}{
+
+\itemize{
+\item \code{\link[=estimate_ensmallen_grad]{estimate_ensmallen_grad()}} and \code{\link[=mu_hat]{mu_hat()}}: cause-specific model.
+\item \code{\link[=estimate_survivor_grad]{estimate_survivor_grad()}} and \code{\link[=mu_surv_hat]{mu_surv_hat()}}: long-term event-free
+survivor model.
+\item \code{\link[=compute_r_vec]{compute_r_vec()}} and \code{\link[=compute_r_dr]{compute_r_dr()}}: shape functions.
+\item \code{\link[=simData2]{simData2()}}: data from the paper's simulation design.
+}
+}
+
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/iriswangziyi/TrajecEstm}
+  \item Report bugs at \url{https://github.com/iriswangziyi/TrajecEstm/issues}
+}
+
 }
 \author{
 \strong{Maintainer}: Ziyi Wang \email{ziyi.w@columbia.edu}
+
+Authors:
+\itemize{
+  \item Ziyi Wang \email{ziyi.w@columbia.edu}
+  \item Yifei Sun
+}
+
+Other contributors:
+\itemize{
+  \item Xue Yang (first version of the code) [contributor]
+}
 
 }
 \keyword{internal}

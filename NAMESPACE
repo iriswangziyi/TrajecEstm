@@ -2,14 +2,18 @@
 
 export(compute_r_dr)
 export(compute_r_vec)
-export(estimate_NP)
 export(estimate_ensmallen_grad)
 export(estimate_survivor_grad)
-export(muNP_hat)
 export(mu_hat)
 export(mu_hat_fast)
 export(mu_surv_hat)
 export(mu_surv_hat_fast)
 export(simData2)
 importFrom(Rcpp,sourceCpp)
+importFrom(stats,
+  rbinom,
+  rexp,
+  rgamma,
+  runif
+)
 useDynLib(TrajecEstm, .registration = TRUE)

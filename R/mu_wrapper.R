@@ -1,28 +1,73 @@
-#' \code{mu_hat}: baseline mean estimator \hat{\mu}(t,s) for any scenario
-#' @param j        integer {1,2}
-#' @param t,s      evaluation time t and landmark s (scalars; vectorize via mapply)
-#' @param h        bandwidth
-#' @param par      numeric vector: c(beta_j, theta_j)
-#' @param X,Y      design matrix (p x n) and response (n)
-#' @param deltaPi  length-n integer vector with values in {1,2}
-#' @param S,Z      length-n visit time and event/censoring time vectors
-#' @param scenario numeric, like 1.1, 1.2, 2.1, 2.2
-#' @details Visits before the reference age (S < 0) are excluded, as the indicator
-#'   I(0 <= A + V) in the paper's estimator g-hat_j.
+#' Estimate the cause-specific baseline mean
+#'
+#' Computes the kernel estimator of the baseline mean
+#' \eqn{\mu_j(s, t) = r_j(s, t; \theta_j) g_j(t)} of the cause-specific model
+#' (see [estimate_ensmallen_grad()]) at one measurement time \eqn{s} and one
+#' failure time \eqn{t}:
+#' \deqn{\hat\mu_j(s, t) = r_j(s, t; \hat\theta_j) \hat g_j(t), \quad
+#'   \hat g_j(t) = \frac{\sum_i K_h(t - Z_i) Y_i}
+#'   {\sum_i K_h(t - Z_i) \exp\{\hat\beta_j^\top X_i\} r_j(S_i, Z_i; \hat\theta_j)},}
+#' where both sums run over the rows with `deltaPi == j` and `S >= 0`, and
+#' \eqn{K_h} is the Epanechnikov kernel with bandwidth `h` (its normalizing
+#' constant cancels). For \eqn{t < h} the estimator is evaluated at
+#' \eqn{t = h}.
+#'
+#' `mu_hat_fast()` selects the rows of cause `j` in R before calling the C++
+#' code and returns the same value; it is faster when called many times.
+#'
+#' @inheritSection compute_r_vec Shape codes
+#'
+#' @param j Cause of failure, 1 or 2.
+#' @param t,s Failure time \eqn{t} and measurement time \eqn{s} (scalars). Use
+#'   [vapply()] or [mapply()] for several points.
+#' @param h Bandwidth of the kernel on the failure time.
+#' @param par Estimates `c(beta_j, theta_j)`, as returned by
+#'   [estimate_ensmallen_grad()].
+#' @param X Covariate matrix with one column per row (p x n).
+#' @param Y Marker values, one per row.
+#' @param deltaPi 0 if censored, otherwise the cause of failure, one per row.
+#' @param S Measurement times, one per row.
+#' @param Z Observed failure or censoring times, one per row.
+#' @param sce Shape code of \eqn{r_j}, as in [estimate_ensmallen_grad()]; see
+#'   the section "Shape codes".
+#' @param tau_norm Rescaling constant \eqn{\tau} of the shape function.
+#' @param center Centering constant \eqn{c} of the shape function.
+#'
+#' @return A number: \eqn{\hat\mu_j(s, t)}, or `NA` if no row of cause `j`
+#'   lies within `h` of `t`.
+#'
+#' @examples
+#' set.seed(1)
+#' df <- simData2(N = 300, scenario = 2, tau = 18)
+#' X <- rbind(df$X1, df$X2)
+#' # Bandwidths of the paper's simulation study: h for the parameters, h2 for
+#' # the mean
+#' h <- 4.142 * round(0.298 * 300)^(-1 / 3)
+#' h2 <- 4.142 * round(0.298 * 300)^(-1 / 5)
+#' fit <- estimate_ensmallen_grad(j = 2, df_l = df, X_l = X, h1 = h,
+#'                                tau0 = ceiling(h), tau1 = floor(18 - h),
+#'                                tau_norm = 18, sce = 1.1,
+#'                                init = rep(0, 4), center = 0.5)
+#'
+#' # Estimated mean marker at s = 2, 4, 6 for failure at t = 8
+#' vapply(c(2, 4, 6), function(s) {
+#'   mu_hat_fast(j = 2, t = 8, s = s, h = h2, par = as.numeric(fit), X = X,
+#'               Y = df$Y, deltaPi = df$delPi, S = df$S, Z = df$Z,
+#'               sce = 1.1, tau_norm = 18, center = 0.5)
+#' }, numeric(1))
 #' @export
-mu_hat <- function(j, t, s, h, par, X, Y, deltaPi, S, Z, scenario, tau_norm,
+mu_hat <- function(j, t, s, h, par, X, Y, deltaPi, S, Z, sce, tau_norm,
                    center = 0) {
     keep <- which(S >= 0)
     mu_r(j = j, t = t, s = s, h = h, btj = par,
          X = X[, keep, drop = FALSE], Y = Y[keep], delPi = deltaPi[keep],
          S = S[keep], Z = Z[keep],
-         sce = scenario, tau_norm = tau_norm, center = center)
+         sce = sce, tau_norm = tau_norm, center = center)
 }
 
-#' \code{mu_hat_fast}: same as \code{mu_hat} but filters deltaPi==j in R for speed
-#' @inheritParams mu_hat
+#' @rdname mu_hat
 #' @export
-mu_hat_fast <- function(j, t, s, h, par, X, Y, deltaPi, S, Z, scenario, tau_norm,
+mu_hat_fast <- function(j, t, s, h, par, X, Y, deltaPi, S, Z, sce, tau_norm,
                         center = 0) {
     keep <- which(deltaPi == j & S >= 0)
     mu_r_core(
@@ -32,7 +77,7 @@ mu_hat_fast <- function(j, t, s, h, par, X, Y, deltaPi, S, Z, scenario, tau_norm
         Y = Y[keep],
         S = S[keep],
         Z = Z[keep],
-        sce = scenario,
+        sce = sce,
         tau_norm = tau_norm,
         center = center
     )
